@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1分で完結！売却かんたん査定 | 株式会社サンスクエア</title>
+
+  <style>
+    :root {
+      /* あたたかいトーン：ティール×オレンジ */
+      --main: #2f6f73;   /* ティール */
+      --sub:  #f3b37a;   /* 優しいオレンジ */
+      --bg:   #fbf6ef;   /* 生成り */
+      --msg-bot: #ffffff;
+      --msg-user: #2f6f73;
+    }
+
+    body {
+      font-family: "Noto Sans JP","Helvetica Neue", Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #fffaf3 0%, var(--bg) 55%, #f6efe6 100%);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: auto;
+    }
+
+    #chat-container {
+      flex: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.86);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      border-radius: 22px;
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    /* ========== ヘッダーバナー ========== */
+    .header-banners {
+      flex-shrink: 0;
+      z-index: 11;
+    }
+
+    .main-banner {
+      background: linear-gradient(135deg, #2f6f73, #3a858a);
+      color: white;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .main-banner h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+    .main-banner p {
+      margin: 6px 0 0;
+      font-size: 11px;
+      opacity: 0.95;
+    }
+
+    #chat-log {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 15px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: transparent;
+    }
+
+    .chat-row { display: flex; align-items: flex-start; gap: 10px; animation: fadeIn 0.35s ease-out; }
+    .chat-row.user { justify-content: flex-end; }
+
+    .bot-container { display: flex; flex-direction: column; align-items: center; width: 55px; flex-shrink: 0; }
+    .bot-icon {
+      width: 45px; height: 45px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.10);
+      object-fit: cover; background: #eee;
+    }
+    .bot-name { font-size: 9px; color: #555; margin-top: 4px; text-align: center; line-height: 1.2; font-weight: 800; }
+
+    .msg {
+      max-width: 80%;
+      padding: 12px 16px;
+      font-size: 15px;
+      line-height: 1.7;
+      position: relative;
+      word-wrap: break-word;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    }
+    .bot {
+      background: var(--msg-bot);
+      border-radius: 10px 18px 18px 18px;
+      color: #3b3b3b;
+      border: 1px solid rgba(0,0,0,0.04);
+      margin-top: 10px;
+    }
+    .user {
+      background: linear-gradient(135deg, #2f6f73, #3a858a);
+      color: white;
+      border-radius: 18px 18px 8px 18px;
+    }
+
+    .alert-text { color: #d93025; font-weight: 800; border-bottom: 1px solid #d93025; }
+    .msg strong { color: #111; font-weight: 800; }
+    .msg a { color: #2f6f73; text-decoration: underline; }
+
+    .privacy-note {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #555;
+      line-height: 1.6;
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.04);
+    }
+
+    #input-area {
+      padding: 15px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      background: rgba(255,255,255,0.95);
+      border-radius: 22px 22px 0 0;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 8px; }
+
+    .opt-btn {
+      background: #fff;
+      border: 2px solid rgba(47,111,115,0.45);
+      color: var(--main);
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 800;
+      text-align: center;
+      font-size: 14px;
+      transition: 0.25s;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.05);
+    }
+    .opt-btn:hover { background: #f2fbfb; transform: translateY(-1px); }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid rgba(0,0,0,0.10);
+      border-radius: 14px;
+      box-sizing: border-box;
+      font-size: 16px;
+      margin-bottom: 10px;
+      font-family: inherit;
+      background: #fff;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.04);
+    }
+    input:focus, textarea:focus {
+      border-color: rgba(47,111,115,0.55);
+      outline: none;
+      background: #fffdfb;
+    }
+
+    .btn-group { display: flex; gap: 10px; }
+    .next-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--sub), #f7c89a);
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      color: #3a2a1a;
+      box-shadow: 0 10px 18px rgba(243,179,122,0.35);
+    }
+    .next-btn:active { transform: translateY(1px); }
+
+    .back-btn {
+      flex: 1;
+      background: #f6f3ee;
+      border: 1px solid rgba(0,0,0,0.06);
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      color: #666;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.03);
+    }
+
+    .hp-link-btn {
+      display: block;
+      background: #fff;
+      border: 2px solid rgba(47,111,115,0.45);
+      color: var(--main);
+      padding: 12px;
+      border-radius: 14px;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 900;
+      margin-bottom: 10px;
+      font-size: 14px;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.04);
+    }
+
+    .footer-company {
+      text-align: center;
+      padding: 10px;
+      font-size: 10px;
+      background: rgba(255,255,255,0.92);
+      color: #888;
+      border-top: 1px solid rgba(0,0,0,0.05);
+      flex-shrink: 0;
+    }
+
+    /* 送信ステータス */
+    #send-status {
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #2f6f73;
+      background: rgba(243,179,122,0.18);
+      border: 1px dashed rgba(243,179,122,0.55);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    /* タイピング（ロード） */
+    .typing { display: flex; gap: 5px; padding: 10px; }
+    .typing span { width: 8px; height: 8px; background: #d0d0d0; border-radius: 50%; animation: blink 1.2s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    /* 完了画面 */
+    .finish-message {
+      background: linear-gradient(145deg, #ffffff, #f7fbfb);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.04);
+    }
+    .finish-message p {
+      margin: 0;
+      color: #2f6f73;
+      font-size: 15px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+    .finish-sub {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+      font-weight: 700;
+      background: rgba(243,179,122,0.18);
+      border: 1px dashed rgba(243,179,122,0.55);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+
+<body>
+  <div id="chat-container">
+    <div class="header-banners">
+      <div class="main-banner">
+        <h1>🏠 1分で完結！売却かんたん査定</h1>
+        <p>by 株式会社サンスクエア（担当：中山）</p>
+      </div>
+    </div>
+
+    <div id="chat-log"></div>
+    <div id="input-area"><div id="controls"></div></div>
+
+    <div class="footer-company">
+      <a href="https://sunsquare2020.com" target="_blank" style="color:#666; font-weight:bold;">
+        株式会社サンスクエア 公式ホームページ
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const log = document.getElementById('chat-log');
+    const controls = document.getElementById('controls');
+    let userData = {};
+    let currentStep = 0;
+
+    // 二重送信防止
+    let hasSent = false;
+
+    // アイコン画像（同階層に icon.png を置いてね）
+    const iconImage = "./icon.png";
+
+    const allSteps = [
+      {
+        id: 'intent',
+        msg: `こんにちは！査定担当の中山です。<br><br>
+<div class="privacy-note">
+🔒 <strong>安心してご入力ください</strong><br>
+ご入力内容は査定のご連絡のみに使用し、強引な営業電話はいたしません。<br>
+査定結果はご本人様宛にご連絡し、郵送物はお送りしません。<br>
+ご不安があれば、いつでも <strong>info@sunsquare2020.com</strong> までご連絡ください。
+</div>
+<br>まずは、現在のご検討状況を教えていただけますか？`,
+        type: 'options',
+        options: ['すぐに売りたい', '半年以内に検討したい', 'まずは相場を知りたい', '別住所の空き家を相談したい']
+      },
+      {
+        id: 'akiya_warning',
+        msg: '空き家のご相談ですね。<br><br>🚨 <span class="alert-text">相続登記の義務化</span>により、放置すると過料（罰則）の対象に。<br>🚨 特定空き家指定で<span class="alert-text">固定資産税が最大6倍</span>に跳ね上がる可能性があります。<br><br>近隣トラブルになる前に、一度出口戦略を一緒に整理しませんか？',
+        type: 'options',
+        options: ['リスクを確認して査定に進む'],
+        condition: () => userData.intent === '別住所の空き家を相談したい'
+      },
+      {
+        id: 'fast_warning',
+        msg: '「すぐに」というご判断、素晴らしいです。<br><br>昨今の<span class="alert-text">金利上昇</span>により、不動産相場の先行きは不透明になりつつあります。<br>だからこそ、<strong>「今の相場」を確認しておく</strong>ことが安心につながります。<br><br>まずは価格を確認しましょう。',
+        type: 'options',
+        options: ['査定に進む'],
+        condition: () => userData.intent === 'すぐに売りたい'
+      },
+      {
+        id: 'mid_warning',
+        msg: '半年以内のご検討ですね。とても賢明です。<br><br><span class="alert-text">金利の上昇局面</span>に入り、半年後の相場は読みづらくなっています。<br>早めに現在の価値を知っておくことで、余裕を持って計画できます。まずは現状を把握しましょう。',
+        type: 'options',
+        options: ['査定に進む'],
+        condition: () => userData.intent === '半年以内に検討したい'
+      },
+      {
+        id: 'market_warning',
+        msg: '相場の把握、とても大切です。<br><br>将来的に空き家になれば<span class="alert-text">固定資産税の負担増</span>なども考えられます。<br><strong>「今の価値」を知っておくことが最大の防御策</strong>です。まずは気軽に確認してみましょう。',
+        type: 'options',
+        options: ['無料で相場を確認する'],
+        condition: () => userData.intent === 'まずは相場を知りたい'
+      },
+      {
+        id: 'type',
+        msg: 'ありがとうございます。物件の種別はどちらでしょうか？',
+        type: 'options',
+        options: ['マンション', '一戸建て', '土地', 'その他']
+      },
+      {
+        id: 'zip',
+        msg: '郵便番号を7桁で入力していただけますか？住所を自動でお呼びします。',
+        type: 'number',
+        placeholder: '例: 1234567',
+        condition: () => userData.intent !== '別住所の空き家を相談したい'
+      },
+      {
+        id: 'address',
+        msg: () => userData.intent === '別住所の空き家を相談したい'
+          ? '空き家の住所（都道府県・市区町村から）を教えてください。'
+          : '住所や建物名に間違いはありませんか？修正も可能です。<br><br><strong>※マンションの場合は、号室までご記入ください。</strong>',
+        type: 'text',
+        placeholder: '例: 東京都港区〇〇 〇〇マンション 402号室'
+      },
+      { id: 'unit_type', msg: '面積の単位はどちらがわかりやすいですか？', type: 'options', options: ['㎡（平米）', '坪（つぼ）'] },
+      { id: 'area_val', msg: 'おおよその面積を教えていただけますか？', type: 'number', placeholder: '数字を入力してください', suffix: () => userData.unit_type || '' },
+      { id: 'house_building_msg', msg: '建物（戸建て）の面積も教えていただけますか？', type: 'number', placeholder: '数字を入力してください', condition: () => userData.type === '一戸建て', suffix: () => userData.unit_type || '' },
+      { id: 'other_detail', msg: 'ご相談内容（例：店舗、共有名義、空き家の状態など）を詳しく教えていただけますか？', type: 'textarea', placeholder: 'こちらにご記入ください', condition: () => userData.type === 'その他' || userData.intent === '別住所の空き家を相談したい' },
+      { id: 'calculating', msg: 'ありがとうございます。最新の相場事例を確認しています…', type: 'loading', duration: 1600 },
+      { id: 'name', msg: 'お待たせしました。最後にお名前をお願いします。', type: 'text', placeholder: '例: 田中 太郎' },
+      {
+        id: 'tel',
+        msg: 'ご連絡先の電話番号をお願いします。必要な場合のみご連絡します。',
+        type: 'tel',
+        placeholder: '例: 09012345678'
+      },
+      {
+        id: 'email',
+        msg: '最後です。査定結果をお送りするメールアドレスを教えてください。',
+        type: 'email',
+        placeholder: '例: mail@example.com'
+      },
+      { id: 'finish', msg: '', type: 'final' }
+    ];
+
+    function getActiveSteps() {
+      return allSteps.filter(s => !s.condition || s.condition());
+    }
+
+    function addMessage(text, side) {
+      const row = document.createElement('div');
+      row.className = `chat-row ${side}`;
+
+      if (side === 'bot') {
+        const container = document.createElement('div');
+        container.className = 'bot-container';
+        container.innerHTML = `
+          <img src="${iconImage}" class="bot-icon" alt="担当者" onerror="this.style.display='none'">
+          <div class="bot-name">査定担当<br>中山</div>
+        `;
+        row.appendChild(container);
+      }
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `msg ${side}`;
+      msgDiv.innerHTML = text;
+      row.appendChild(msgDiv);
+
+      log.appendChild(row);
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function handleInput(val) {
+      const activeSteps = getActiveSteps();
+      const step = activeSteps[currentStep];
+
+      const value = val ?? document.getElementById('input-field')?.value ?? "";
+      if (!value && step.type !== 'loading') return;
+
+      userData[step.id] = value;
+
+      // ユーザー入力表示（loading以外）
+      if (step.type !== 'loading') {
+        const row = document.createElement('div');
+        row.className = `chat-row user`;
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `msg user`;
+        msgDiv.innerText = value + (step.suffix ? step.suffix() : "");
+        row.appendChild(msgDiv);
+        log.appendChild(row);
+        scrollToBottom();
+      }
+
+      // 郵便番号から住所補完（zipcloud）
+      if (step.id === 'zip') {
+        try {
+          const res = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${value}`);
+          const data = await res.json();
+          if (data.results) {
+            const r = data.results[0];
+            userData['address_auto'] = r.address1 + r.address2 + r.address3;
+          }
+        } catch (e) {}
+      }
+
+      // email 入力完了時に送信（取りこぼし防止）
+      if (step.id === 'email') {
+        setTimeout(sendDataToGoogle, 50);
+      }
+
+      currentStep++;
+      showStep();
+    }
+
+    function goBack() {
+      if (currentStep <= 0) return;
+
+      currentStep--;
+      const activeSteps = getActiveSteps();
+      log.innerHTML = "";
+
+      for (let i = 0; i < currentStep; i++) {
+        const msgText = typeof activeSteps[i].msg === 'function' ? activeSteps[i].msg() : activeSteps[i].msg;
+        addMessage(msgText, 'bot');
+
+        if (activeSteps[i].type !== 'loading') {
+          const row = document.createElement('div');
+          row.className = `chat-row user`;
+          const msgDiv = document.createElement('div');
+          msgDiv.className = `msg user`;
+          msgDiv.innerText = (userData[activeSteps[i].id] ?? "") + (activeSteps[i].suffix ? activeSteps[i].suffix() : "");
+          row.appendChild(msgDiv);
+          log.appendChild(row);
+        }
+      }
+
+      scrollToBottom();
+      showStep();
+    }
+
+    function showStep() {
+      const activeSteps = getActiveSteps();
+      if (currentStep >= activeSteps.length) return;
+
+      const step = activeSteps[currentStep];
+      const msgText = typeof step.msg === 'function' ? step.msg() : step.msg;
+
+      if (msgText) addMessage(msgText, 'bot');
+      scrollToBottom();
+
+      if (step.type === 'loading') {
+        controls.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+        setTimeout(() => { currentStep++; showStep(); }, step.duration);
+        return;
+      }
+
+      if (step.type === 'options') {
+        let html = '<div class="options">';
+        step.options.forEach(opt => html += `<button class="opt-btn" onclick="handleInput('${opt}')">${opt}</button>`);
+        if (currentStep > 0) html += `<button class="back-btn" onclick="goBack()" style="margin-top:6px;">← 前へ戻る</button>`;
+        html += '</div>';
+        controls.innerHTML = html;
+        return;
+      }
+
+      if (step.type === 'final') {
+        const finishHTML = `
+          <div class="finish-message">
+            <p>ご入力ありがとうございました。<br>担当より<strong>5営業日以内</strong>にご連絡いたします。</p>
+            <div class="finish-sub">
+              ✅ ご入力内容を確認のうえ、<strong>5営業日以内</strong>に担当（中山）よりご連絡いたします。<br>
+              お急ぎの際はこちらまでご連絡ください → <strong>info@sunsquare2020.com</strong>
+            </div>
+          </div>
+        `;
+        addMessage(finishHTML, 'bot');
+
+        controls.innerHTML = `
+          <a href="https://sunsquare2020.com" target="_blank" class="hp-link-btn">株式会社サンスクエア 公式サイト</a>
+          <button class="next-btn" onclick="location.reload()">最初からやり直す</button>
+        `;
+        return;
+      }
+
+      const val = (step.id === 'address' && userData['address_auto']) ? userData['address_auto'] : "";
+
+      const inputHtml = step.type === 'textarea'
+        ? `<textarea id="input-field" rows="3" placeholder="${step.placeholder}">${val}</textarea>`
+        : `<div style="position:relative;">
+             <input type="${step.type}" id="input-field" placeholder="${step.placeholder}" value="${val}">
+             ${step.suffix ? `<span style="position:absolute; right:15px; top:14px; color:#888; font-weight:700;">${step.suffix()}</span>` : ''}
+           </div>`;
+
+      controls.innerHTML = `
+        ${inputHtml}
+        <div class="btn-group">
+          <button class="back-btn" onclick="goBack()">戻る</button>
+          <button class="next-btn" onclick="handleInput()">次へ進む</button>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const input = document.getElementById('input-field');
+        if (input) input.focus();
+        scrollToBottom();
+      }, 80);
+    }
+
+    // =========================
+    // GAS送信（ここが連動ポイント）
+    // =========================
+    function sendDataToGoogle() {
+      // 1回だけ送信
+      if (hasSent) return;
+      hasSent = true;
+
+      // ✅ あなたのGAS（WebアプリURL）を組み込み済み
+      const GAS_URL = "https://script.google.com/macros/s/AKfycbz34yGiZWcYFxyQZDTwB2sYYmwLxsUBL9KsUMlKBdXn6rcbMHZRH62d92oaJzTyh7Kd/exec";
+
+      // 画面に「送信したよ」を出す
+      let statusEl = document.getElementById("send-status");
+      if (!statusEl) {
+        statusEl = document.createElement("div");
+        statusEl.id = "send-status";
+        const inputArea = document.getElementById("input-area");
+        if (inputArea) inputArea.prepend(statusEl);
+      }
+      statusEl.textContent = "✅ 送信しました（受付完了）";
+
+      // 面積表記
+      let areaStr = userData.area_val || "";
+      if (userData.unit_type) areaStr += userData.unit_type;
+
+      // intentに詳細を追記（任意）
+      let intentVal = userData.intent || "";
+      if (userData.other_detail) intentVal += " (詳細: " + userData.other_detail + ")";
+
+      // iframeでPOST（リダイレクトしない）
+      let iframe = document.getElementById("hidden_gas_iframe");
+      if (!iframe) {
+        iframe = document.createElement("iframe");
+        iframe.name = "hidden_gas_iframe";
+        iframe.id = "hidden_gas_iframe";
+        iframe.style.display = "none";
+        document.body.appendChild(iframe);
+      }
+
+      const form = document.createElement("form");
+      form.action = GAS_URL;
+      form.method = "POST";
+      form.target = "hidden_gas_iframe";
+
+      const add = (name, value) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value ?? "";
+        form.appendChild(input);
+      };
+
+      add("intent", intentVal);
+      add("type", userData.type || "");
+      add("zip", userData.zip || "");
+      add("address", userData.address || "");
+      add("area", areaStr);
+      add("name", userData.name || "");
+      add("tel", userData.tel || "");
+      add("email", userData.email || "");
+
+      document.body.appendChild(form);
+      form.submit();
+      form.remove();
+    }
+
+    // 起動
+    showStep();
+  </script>
+</body>
+</html>
